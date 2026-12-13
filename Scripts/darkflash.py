@@ -1,8 +1,4 @@
 #!/usr/bin/env python
-# coding: utf-8
-
-# In[114]:
-
 
 import pandas as pd
 from scipy.stats import fisher_exact
@@ -19,17 +15,9 @@ import statsmodels.api as sm
 
 
 # ### Raw Data read and preprocess
-
-# In[117]:
-
-
 dir = '/Users/jialexu/Desktop/Project2GWAS-BehvaioralGenetics/experiments/Crispr/data/Behavior_test/EthoVisionRaw/'
 metadata = pd.read_excel(dir+'metadata.xlsx',index_col=0)
 metadata.head()
-
-
-# In[119]:
-
 
 dir = '/Users/jialexu/Desktop/Project2GWAS-BehvaioralGenetics/experiments/Crispr/data/Behavior_test/SauronRaw/'
 df_test1 = pd.read_csv(dir+'20241016_DarkFlash-selected/10176.csv')
@@ -39,9 +27,6 @@ df_test1.head()
 # ### Stimulus response metrics
 
 # #### step 1. develop a function to characterize response trace for each larva at each response
-
-# In[122]:
-
 
 def peak_character(mi_trace):#df_sda_wide.iloc[i,start:end]
     acc_dpix = mi_trace.sum()
@@ -73,9 +58,6 @@ def peak_character(mi_trace):#df_sda_wide.iloc[i,start:end]
 
 # #### step 2. apply the function to all sample
 
-# In[124]:
-
-
 def IQR_outlier(df, column):
     Q1 = df[column].quantile(0.25)
     Q3 = df[column].quantile(0.75)
@@ -83,9 +65,6 @@ def IQR_outlier(df, column):
     upper = Q3+1.5*IQR
     lower = Q1-1.5*IQR
     return df.loc[(df[column]>lower)&(df[column]<upper)]
-
-
-# In[128]:
 
 
 ##divide the 30min block into three 10min sessions
@@ -133,9 +112,6 @@ for session in range(1,4):
     df_sda_peak_char.update({session:df_res_sda})
 
 
-# In[129]:
-
-
 ##create an overall mean trace by averaging all 30min traces
 df_temp = df_sda_fm_wide.iloc[:, :180000].copy()
 df_temp.columns = list(np.arange(1,6001))*30
@@ -154,9 +130,6 @@ df_vda_peak_char.update({4:df_temp})
 
 # #### step 3. perform Kruskal–Wallis one-way ANOVA 
 
-# In[133]:
-
-
 ## save results ##
 df_output = [] 
 for i in range (1,5):
@@ -174,9 +147,6 @@ with pd.ExcelWriter(
         if_sheet_exists="replace",
     ) as writer:
     df_output.to_excel(writer, sheet_name="Cummulative_MI", index=False)
-
-
-# In[135]:
 
 
 df_plot = pd.concat([df_sda_peak_char[4]['acc_dpix'],df_vda_peak_char[4]['acc_dpix']],axis=1)
@@ -220,10 +190,6 @@ g.set_yticklabels(np.arange(0,41,10), fontsize=30)
 
 plt.show()
 
-
-# In[139]:
-
-
 ## statistical test between SDA and VDA for overall activity ##
 df_kw_all_session = []
 for session in range(1,5):
@@ -253,10 +219,6 @@ df_kw_all_session
 
 
 # #### step 4. combine p-values
-
-# In[143]:
-
-
 df_plot_p = []
 for session in range(1,5):
     plot_p = df_kw_all_session[str(session)+'_p_val'].apply(lambda x: min(x, 0.05))*df_kw_all_session[str(session)+'_median_diff'].apply(lambda x: 1 if x>0 else -1)
@@ -264,10 +226,6 @@ for session in range(1,5):
 df_plot_p = pd.concat(df_plot_p,axis=1)
 df_plot_p.columns = [1,2,3,4]
 df_plot_p
-
-
-# In[29]:
-
 
 ##visualize p-value##
 sns.set_style("dark")
@@ -290,9 +248,6 @@ plt.show()
 
 # #### step 5. visualize response trace of three sessions individually
 
-# In[74]:
-
-
 df_output = pd.concat([df_sda_avg_all, df_vda_avg_all],axis=0)
 df_output['Genotype'] = ['SDA']*48+['VDA']*48
 output_dir = '/Users/jialexu/Desktop/Project2GWAS-BehvaioralGenetics/doc/submission_2025/Supplementary_tables/'
@@ -304,10 +259,6 @@ with pd.ExcelWriter(
         if_sheet_exists="replace",
     ) as writer:
     df_output.to_excel(writer, sheet_name="MI per frame", index=False)
-
-
-# In[146]:
-
 
 ##plot mean trace##
 custom_params = {"axes.spines.right": True, "axes.spines.top": True,
@@ -335,10 +286,6 @@ g.set_xlim(xmin-(xmax-xmin)*0.01,xmax+(xmax-xmin)*0.01)
 g.set_xticks(np.arange(xmin, xmax+(xmax-xmin)*0.01, 100))
 g.set_xticklabels(np.arange(xmin, xmax+(xmax-xmin)*0.01, 100).astype(int),fontsize=40)
 plt.show()
-
-
-# In[148]:
-
 
 ##plot individual trace##
 
@@ -373,10 +320,6 @@ for i in [1,2,3]:
 
 plt.show()
 
-
-# In[100]:
-
-
 ## statistical test between session 1 and session 3 within each cohort ##
 df_res_sda = []
 df_res_vda = []
@@ -410,9 +353,6 @@ df_hab_median_diff.index= metrics
 df_hab_pval
 
 
-# In[106]:
-
-
 ## statistical test between session 1 and session 2 within each cohort ##
 df_res_sda = []
 df_res_vda = []
@@ -444,10 +384,6 @@ df_hab_pval.columns = ['SDA', 'VDA']
 df_hab_median_diff = pd.DataFrame({'SDA':sda_hab_median_diff, 'VDA':vda_hab_median_diff})
 df_hab_median_diff.index= metrics
 df_hab_pval
-
-
-# In[108]:
-
 
 ## statistical test between session 2 and session 3 within each cohort ##
 df_res_sda = []
