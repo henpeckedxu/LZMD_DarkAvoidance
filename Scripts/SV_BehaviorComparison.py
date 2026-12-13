@@ -1,7 +1,4 @@
 #!/usr/bin/env python
-# coding: utf-8
-
-# In[1]:
 
 
 import pandas as pd
@@ -21,19 +18,11 @@ import matplotlib.lines as mlines
 import math
 import seaborn as sns
 
-
-# # Antipredatory test
-
-# In[25]:
-
-
-df_at = pd.read_excel('/Users/jialexu/Desktop/Project4SelectiveBreeding/experiment/AntipredatorTest/data/AntipredatorTest_summary.xlsx',
-                     sheet_name=0, index_col=0)
-df_at = df_at.iloc[:, 1:]
-
-
-# In[27]:
-
+#############################
+## VC test raw data input ##
+#############################
+df_at = pd.read_excel('./data/Table S3 Behavior data of selective breeding.xlsx',
+                     sheet_name=VC_behavior_data, index_col=0)
 
 def exoutliers(series):
     mean=series.mean()
@@ -41,10 +30,6 @@ def exoutliers(series):
     limit1=mean-1.95*std
     limit2=mean+1.95*std
     return series.loc[(series>limit1)&(series<limit2)]
-
-
-# In[29]:
-
 
 ####################################################
 ## statistical test between cohorts for each VC ##
@@ -68,37 +53,6 @@ for vc in ['CT', 'VC1', 'VC2']:
     result_list.append(pg.ttest(x = SDA_Z1_pro, y=VDA_Z1_pro))
 df_result = pd.concat(result_list)
 df_result.index = ['CT', 'VC1', 'VC2']
-df_result
-
-
-# In[31]:
-
-
-df = pd.concat((df_sda,df_vda))
-df= df.sort_values(by='Visual_cue')
-df = df.loc[df['Visual_cue'].isin(['CT', 'VC1', 'VC2'])]
-f, ax = plt.subplots(1,1,figsize=(6,8))
-color = {'SDA':'#DE8CBB', 'VDA':'#B0DAEF'}
-sns.barplot(x = "Visual_cue",y = "zone1_adjusted_duration", hue = "Category",data = df, palette=color,ax=ax, capsize=0.2)
-
-sns.stripplot(x="Visual_cue", y="zone1_adjusted_duration",hue = "Category",
-              data=df, jitter=True,dodge=True, marker='o', color='black', 
-              edgecolor='black',ax=ax, size=3,linewidth=1)
-ax.spines['top'].set_visible(False)
-ax.spines['right'].set_visible(False)
-ax.axhline(120, linestyle= '-.', color = '#D9D9D9', linewidth= 5)
-handles, labels = ax.get_legend_handles_labels()
-ax.set_xticklabels(labels= ['no VC', 'VC1', 'VC2'], rotation=0, fontsize=25)
-ax.set_yticks(np.arange(0,350,50))
-ax.set_yticklabels(labels= np.arange(0,350, 50), rotation=0, fontsize=25)
-ax.legend(handles[2:], labels[2:],loc = 'upper right', frameon=False, fontsize=25, ncol=2)
-ax.set_xlabel("")
-ax.set_ylabel("Zone 1 duration (s)",size=25)
-ax.set_ylim(0,300)
-plt.show()
-
-
-# In[33]:
 
 
 ####################################################
@@ -130,11 +84,31 @@ for df in [df_sda, df_vda]:
 df_ttest = pd.concat(ttest_list)
 index1 = pd.MultiIndex.from_product([['SDA', 'VDA'],['VC1_vs_CT', 'VC2_vs_CT']])
 df_ttest.index = index1
-df_ttest
 
 
-# In[ ]:
+#################
+##  data plot ##
+#################
+df = pd.concat((df_sda,df_vda))
+df= df.sort_values(by='Visual_cue')
+df = df.loc[df['Visual_cue'].isin(['CT', 'VC1', 'VC2'])]
+f, ax = plt.subplots(1,1,figsize=(6,8))
+color = {'SDA':'#DE8CBB', 'VDA':'#B0DAEF'}
+sns.barplot(x = "Visual_cue",y = "zone1_adjusted_duration", hue = "Category",data = df, palette=color,ax=ax, capsize=0.2)
 
-
-
+sns.stripplot(x="Visual_cue", y="zone1_adjusted_duration",hue = "Category",
+              data=df, jitter=True,dodge=True, marker='o', color='black', 
+              edgecolor='black',ax=ax, size=3,linewidth=1)
+ax.spines['top'].set_visible(False)
+ax.spines['right'].set_visible(False)
+ax.axhline(120, linestyle= '-.', color = '#D9D9D9', linewidth= 5)
+handles, labels = ax.get_legend_handles_labels()
+ax.set_xticklabels(labels= ['no VC', 'VC1', 'VC2'], rotation=0, fontsize=25)
+ax.set_yticks(np.arange(0,350,50))
+ax.set_yticklabels(labels= np.arange(0,350, 50), rotation=0, fontsize=25)
+ax.legend(handles[2:], labels[2:],loc = 'upper right', frameon=False, fontsize=25, ncol=2)
+ax.set_xlabel("")
+ax.set_ylabel("Zone 1 duration (s)",size=25)
+ax.set_ylim(0,300)
+plt.show()
 
