@@ -21,6 +21,12 @@ seurat_obj_create<-function(h5_filename, project_name, category){
   seurat_object[["category"]]<-category
   seurat_object[["percent.mt"]] <- PercentageFeatureSet(seurat_object, pattern = "^mt-")
   seurat_object_raw <- seurat_object
+  
+  ################################################################################################
+  ## filtered cells by thresholding the total number of expressed genes, total number of unique molecular identifiers, 
+  ## and mitochondrial gene percentage with 3 median absolute deviations (MADs)
+  ################################################################################################
+  
   ##setup threshold of 3 MADs for nFeature_RNA, nCount_RNA
   lower_nFeature_RNA = attr(isOutlier(seurat_object$nFeature_RNA, log=TRUE, type="both"), "thresholds")[[1]]
   upper_nFeature_RNA = attr(isOutlier(seurat_object$nFeature_RNA, log=TRUE, type="both"), "thresholds")[[2]]
@@ -39,8 +45,6 @@ seurat_obj_create<-function(h5_filename, project_name, category){
   seurat_object_new<-subset(seurat_object_new, cells = rownames(seurat_object@meta.data))
   seurat_object_new@meta.data$percent.mt<-seurat_object@meta.data$percent.mt
   return (list(seurat_object_new, seurat_object_raw))
-  #seurat_object<-subset(seurat_object,subset = nFeature_RNA>200 & nFeature_RNA<2500 & percent.mt<5)
-  
 }
 
 ##the function "qc_control" is to perform a quality control of a seurat object
@@ -90,25 +94,64 @@ results <- qc_control('s01_filtered_feature_bc_matrix.h5', 'GEX_s01', 'VDA')
 saveRDS(results, './QC/s08_qc_control.rds')
 
 ##qc plot making###
-temp <- readRDS(paste0('./QC/s01', '_qc_control.rds'))
+library(ggplot2)
+library(gridExtra)
+rebuild_ggplot <- function(old_p) {
+  geom_type <- class(old_p$layers[[1]]$geom)[1]
+  aes_params <- old_p$layers[[1]]$aes_params
+  stat_params <- old_p$layers[[1]]$stat_params
+  
+  p <- ggplot(data = old_p$data, mapping = old_p$mapping)
+  
+  if (geom_type == "GeomPoint") {
+    pt_size  <- if (!is.null(aes_params$size)) aes_params$size else 0.5
+    pt_alpha <- if (!is.null(aes_params$alpha)) aes_params$alpha else 1
+    p <- p + geom_point(size = pt_size, alpha = pt_alpha)
+  } else if (geom_type %in% c("GeomBar", "GeomHistogram")) {
+    bins <- if (!is.null(stat_params$bins)) stat_params$bins else 30
+    p <- p + geom_histogram(bins = bins)
+  } else if (geom_type == "GeomDensity") {
+    p <- p + geom_density()
+  } else if (geom_type == "GeomViolin") {
+    p <- p + geom_violin()
+  } else {
+    stop(paste("Unsupported geom type:", geom_type))
+  }
+  
+  p <- p +
+    theme_classic() +
+    theme(legend.position = "none") +
+    labs(title = "")
+  
+  if (!is.null(old_p$labels$x)) p <- p + xlab(old_p$labels$x)
+  if (!is.null(old_p$labels$y)) p <- p + ylab(old_p$labels$y)
+  p
+}
+
 qc_results <- c()
 for(i in c(1,2,4,6,3,5,7,8)){
   qc_results <- c(qc_results, list(readRDS(paste0('./QC/s0',i, '_qc_control.rds'))))
 }
-saveRDS(qc_results, './processed_data/qc_results_v1.rds')
+#saveRDS(qc_results, './processed_data/qc_results_v1.rds')
+
 dfplots <- list()
 for(i in c(1:length(qc_results))){
   p <- qc_results[[i]][[5]]+theme(legend.position="none")+labs(title="")+scale_x_continuous(limits = c(0, 1))+scale_y_continuous(limits = c(0, 15))
   dfplots[[i]] <- p
 }
-library(gridExtra)
+dfplots <- lapply(qc_results, function(x) {
+  rebuild_ggplot(x[[5]]) +
+    scale_x_continuous(limits = c(0, 1)) +
+    scale_y_continuous(limits = c(0, 15))
+})
 do.call("grid.arrange", c(dfplots, nrow = 2))
 
-qcplots <- list()
+qcplots <- vector("list", length = 8)
 for(i in c(1:length(qc_results))){
-  p <- qc_results[[i]][[6]]+theme(legend.position="none")+labs(title="")
+  p <- qc_results[[i]][[6]] +theme(legend.position = "none") +labs(title = "")
   qcplots[[i]] <- p
 }
+qcplots <- lapply(qc_results, function(x) rebuild_ggplot(x[[6]]))
 do.call("grid.arrange", c(qcplots, nrow = 2))
 
 
