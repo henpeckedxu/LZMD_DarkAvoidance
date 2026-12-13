@@ -15,12 +15,11 @@ import statsmodels.api as sm
 
 
 # ### Raw Data read and preprocess
-dir = '/Users/jialexu/Desktop/Project2GWAS-BehvaioralGenetics/experiments/Crispr/data/Behavior_test/EthoVisionRaw/'
-metadata = pd.read_excel(dir+'metadata.xlsx',index_col=0)
+dir = './data/'
+metadata = pd.read_excel(dir+'darkflash_metadata.xlsx',index_col=0)
 metadata.head()
 
-dir = '/Users/jialexu/Desktop/Project2GWAS-BehvaioralGenetics/experiments/Crispr/data/Behavior_test/SauronRaw/'
-df_test1 = pd.read_csv(dir+'20241016_DarkFlash-selected/10176.csv')
+df_test1 = pd.read_csv(dir+'darkflash.csv') #decompress it first#
 df_test1.head()
 
 
@@ -129,26 +128,6 @@ df_vda_peak_char.update({4:df_temp})
 
 
 # #### step 3. perform Kruskal–Wallis one-way ANOVA 
-
-## save results ##
-df_output = [] 
-for i in range (1,5):
-    df_temp = pd.concat([df_sda_peak_char[i]['acc_dpix'],df_vda_peak_char[i]['acc_dpix']])
-    df_output.append(df_temp)
-df_output = pd.concat(df_output,axis=1)
-df_output.columns = ['Session_1', 'Session_2','Session_3', 'Overall']
-df_output['Genotype'] = ['SDA']*48+['VDA']*48
-output_dir = '/Users/jialexu/Desktop/Project2GWAS-BehvaioralGenetics/doc/submission_2025/Supplementary_tables/'
-fn='Table S7 Behavior data of dark flash assay.xlsx'
-with pd.ExcelWriter(
-        output_dir+fn,
-        mode="a",
-        engine="openpyxl",
-        if_sheet_exists="replace",
-    ) as writer:
-    df_output.to_excel(writer, sheet_name="Cummulative_MI", index=False)
-
-
 df_plot = pd.concat([df_sda_peak_char[4]['acc_dpix'],df_vda_peak_char[4]['acc_dpix']],axis=1)
 df_plot.columns = ['sda', 'vda']
 df_plot = df_plot.melt()
@@ -247,18 +226,6 @@ plt.show()
 
 
 # #### step 5. visualize response trace of three sessions individually
-
-df_output = pd.concat([df_sda_avg_all, df_vda_avg_all],axis=0)
-df_output['Genotype'] = ['SDA']*48+['VDA']*48
-output_dir = '/Users/jialexu/Desktop/Project2GWAS-BehvaioralGenetics/doc/submission_2025/Supplementary_tables/'
-fn='Table S7 Behavior data of dark flash assay.xlsx'
-with pd.ExcelWriter(
-        output_dir+fn,
-        mode="a",
-        engine="openpyxl",
-        if_sheet_exists="replace",
-    ) as writer:
-    df_output.to_excel(writer, sheet_name="MI per frame", index=False)
 
 ##plot mean trace##
 custom_params = {"axes.spines.right": True, "axes.spines.top": True,
