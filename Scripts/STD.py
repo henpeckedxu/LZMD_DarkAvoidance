@@ -1,8 +1,4 @@
 #!/usr/bin/env python
-# coding: utf-8
-
-# In[ ]:
-
 
 import pandas as pd
 from scipy.stats import fisher_exact
@@ -15,51 +11,18 @@ import os
 import scipy.stats as stats
 
 
-# In[ ]:
-
-
-dir = '/Users/jialexu/Desktop/Project2GWAS-BehvaioralGenetics/experiments/Crispr/data/Behavior_test/SauronRaw/20241016_StandardBattery-selected/'
+dir = './data/'
 
 df_battery = pd.read_csv(dir+'StandardBattery.csv')
-
-
-# In[ ]:
-
 
 df_battery['timepoint']=(df_battery['ms']//10)
 df_stimulus = df_battery.drop_duplicates(['timepoint']).set_index('timepoint')
 df_stimulus = df_stimulus.loc[:,~(df_stimulus.columns=='none')]
 df_stimulus.transpose()
 
-
-# In[ ]:
-
-
-f, ax = plt.subplots(df_stimulus.shape[1]-1,1, figsize=(45,20), sharex=True)
-distance_list = []
-df_distance_dic = {}
-for i in range (1, df_stimulus.shape[1]):
-    sti = df_stimulus.columns[i]
-    df_temp = df_stimulus.iloc[:, i:i+1].transpose()
-    sti_start = df_temp.transpose()[df_temp.transpose()>0].dropna().index[0]
-    sti_end = df_temp.transpose()[df_temp.transpose()>0].dropna().index[-1]
-    sns.heatmap(df_temp, ax=ax[i-1], vmin=0, cbar=False)
-    ax[i-1].set_xticklabels('')
-    ax[i-1].set_yticklabels('')
-    ax[i-1].set_ylabel(sti, fontsize=20)
-    ax[i-1].set_xlabel('')
-plt.show()
-
-
-# In[ ]:
-
-
 df_std_sv = pd.read_csv(dir+'STD_activity.csv')
 df_std_sv = df_std_sv.iloc[:, 41:]
 df_std_sv.columns = df_std_sv.columns.astype(int)
-
-
-# In[ ]:
 
 
 custom_params = {"axes.spines.right": True, "axes.spines.top": True,
@@ -77,10 +40,6 @@ g.set_xticklabels('')
 g.set_ylim(-20,420)
 g.set_yticks(np.arange(0, 420, 100))
 plt.show()
-
-
-# In[ ]:
-
 
 ##plot the trace by downsampling the frames
 ##every 100 frames were consolidated into one frame using the mean MI
@@ -107,9 +66,6 @@ g.set_yticks(np.arange(0, 122, 20))
 g.set_ylabel('')
 
 plt.show()
-
-
-# In[ ]:
 
 
 #define a function for box plot
@@ -200,13 +156,8 @@ df_comp = pd.concat(df_comp)
 df_res
 
 
-# In[ ]:
-
-
 boxplot_accum_dpixel(df_comp)
 
-
-# In[ ]:
 
 
 selected_tp = df_stimulus.loc[df_stimulus['green LED']>0].index
@@ -242,14 +193,7 @@ df_comp = pd.concat(df_comp)
 df_res['padj'] = pg.multicomp(df_res['p-unc'])[1]
 df_res
 
-
-# In[ ]:
-
-
 boxplot_accum_dpixel(df_comp)
-
-
-# In[ ]:
 
 
 selected_tp = df_stimulus.loc[df_stimulus['red LED']>0].index
@@ -285,15 +229,7 @@ df_comp = pd.concat(df_comp)
 df_res['padj'] = pg.multicomp(df_res['p_unc'])[1]
 df_res
 
-
-# In[ ]:
-
-
 boxplot_accum_dpixel(df_comp)
-
-
-# In[ ]:
-
 
 selected_tp = df_stimulus.loc[df_stimulus['blue LED']>0].index
 #selected_tp = selected_tp[selected_tp>12*6000]
@@ -329,13 +265,7 @@ df_res['padj'] = pg.multicomp(df_res['p_unc'])[1]
 df_res
 
 
-# In[ ]:
-
-
 boxplot_accum_dpixel(df_comp)
-
-
-# In[ ]:
 
 
 selected_tp = df_stimulus.loc[df_stimulus['purple LED']>0].index
@@ -371,15 +301,7 @@ df_comp = pd.concat(df_comp)
 df_res['padj'] = pg.multicomp(df_res['p_unc'])[1]
 df_res
 
-
-# In[ ]:
-
-
 boxplot_accum_dpixel(df_comp)
-
-
-# In[ ]:
-
 
 selected_tp = df_stimulus.loc[df_stimulus['solenoid']>0].index
 #selected_tp = selected_tp[selected_tp>12*6000]
@@ -414,15 +336,7 @@ df_comp = pd.concat(df_comp)
 df_res['padj'] = pg.multicomp(df_res['p_unc'])[1]
 df_res
 
-
-# In[ ]:
-
-
 boxplot_accum_dpixel(df_comp)
-
-
-# In[ ]:
-
 
 selected_tp = df_stimulus.loc[df_stimulus['MP3']>0].index
 #selected_tp = selected_tp[selected_tp>12*6000]
@@ -457,15 +371,7 @@ df_comp = pd.concat(df_comp)
 df_res['padj'] = pg.multicomp(df_res['p_unc'])[1]
 df_res
 
-
-# In[ ]:
-
-
 boxplot_accum_dpixel(df_comp)
-
-
-# In[ ]:
-
 
 selected_tp = df_stimulus.loc[df_stimulus['fs_15_20s']>0].index
 #selected_tp = selected_tp[selected_tp>12*6000]
@@ -500,15 +406,7 @@ df_comp = pd.concat(df_comp)
 df_res['padj'] = pg.multicomp(df_res['p_unc'])[1]
 df_res
 
-
-# In[ ]:
-
-
 boxplot_accum_dpixel(df_comp)
-
-
-# In[ ]:
-
 
 selected_tp = df_stimulus.loc[df_stimulus['white LED']>0].index
 #selected_tp = selected_tp[selected_tp>12*6000]
@@ -543,16 +441,7 @@ df_comp = pd.concat(df_comp)
 df_res['padj'] = pg.multicomp(df_res['p_unc'])[1]
 df_res
 
-
-# In[ ]:
-
-
 boxplot_accum_dpixel(df_comp)
-
-
-# In[ ]:
-
-
 selected_tp = df_stimulus.loc[df_stimulus['UV LED']>0].index
 #selected_tp = selected_tp[selected_tp>12*6000]
 starts = []
@@ -586,15 +475,7 @@ df_comp = pd.concat(df_comp)
 df_res['padj'] = pg.multicomp(df_res['p_unc'])[1]
 df_res
 
-
-# In[ ]:
-
-
 boxplot_accum_dpixel(df_comp)
-
-
-# In[ ]:
-
 
 df_temp = pd.concat(df_output,axis=1)
 df_temp = df_temp.loc[:, ~df_temp.columns.duplicated(keep='first')]
