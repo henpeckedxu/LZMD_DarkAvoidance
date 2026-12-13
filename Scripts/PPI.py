@@ -1,9 +1,4 @@
 #!/usr/bin/env python
-# coding: utf-8
-
-# In[55]:
-
-
 import pandas as pd
 import matplotlib.pyplot as plt
 import numpy as np
@@ -25,25 +20,16 @@ import seaborn as sns
 
 # ### raw data input
 
-# In[58]:
-
-
-dir = '/Users/jialexu/Desktop/Project2GWAS-BehvaioralGenetics/experiments/Crispr/data/Behavior_test/SauronRaw/20241016_PPI-selected/'
-ppi_battery = pd.read_csv(dir+'PPI.csv')
+dir = './data/'
+ppi_battery = pd.read_csv(dir+'PPI_battery.csv')
 ppi_battery.head()
 
 
-# In[60]:
-
-
-df_ppi_sv = pd.read_csv(dir+'10171.csv')
+df_ppi_sv = pd.read_csv(dir+'PPI.csv')
 df_ppi_sv.head()
 
 
 # ### organize stimulus profile
-
-# In[63]:
-
 
 soft_ms = ppi_battery.loc[ppi_battery['soft solenoid']==255, 'ms']
 soft_frm = soft_ms.apply(lambda x: x//10)
@@ -56,10 +42,6 @@ strong_frm = strong_ms.apply(lambda x: x//10)
 strong_sec = strong_ms.apply(lambda x: x//1000)
 df_strong_tp = pd.concat([strong_ms,strong_frm, strong_sec],axis=1)
 df_strong_tp.columns = ['ms', 'frm', 'sec']
-
-
-# In[65]:
-
 
 ##plot PPI battery design##
 df_tp_profile = pd.concat([pd.Series(df_strong_tp.sec.unique()),
@@ -89,10 +71,7 @@ plt.legend().remove()
 plt.show()
 
 
-# ### Get the trace of each fish at each strong and soft tap
-
-# In[67]:
-
+### Get the trace of each fish at each strong and soft tap
 
 ## find time point (tp) of strong taps preceded by a weak tap
 shared_tp = list(set(df_strong_tp.sec.unique()).intersection(set(df_soft_tp.sec.unique())))
@@ -132,39 +111,6 @@ df_ppist_sda = pd.concat(df_ppist_sda,axis=1)
 df_ppist_vda = pd.concat(df_ppist_vda,axis=1)
 
 
-# In[16]:
-
-
-##output raw dataset for publication
-df_comp_st_raw = pd.concat([pd.DataFrame({'mi':df_st_sda.sum(axis=1).to_list(), 'treatment':'SDA'}),
-                            pd.DataFrame({'mi':df_st_vda.sum(axis=1).to_list(), 'treatment':'VDA'})])
-df_comp_st_raw.index = df_comp_st_raw['treatment']+'-'+df_comp_st_raw.index.astype(str)
-df_comp_ppist_raw = pd.concat([pd.DataFrame({'mi':df_ppiwt_sda.sum(axis=1).to_list(), 'treatment':'SDA'}),
-                            pd.DataFrame({'mi':df_ppiwt_vda.sum(axis=1).to_list(), 'treatment':'VDA'})])
-df_comp_ppist_raw.index = df_comp_ppist_raw['treatment']+'-'+df_comp_ppist_raw.index.astype(str)
-
-df_output = pd.concat([df_comp_st_raw,df_comp_ppist_raw],axis=1).iloc[:,[0,2]]
-df_output.columns = ['Pulse-only', 'Prepulse-pulse']
-df_output['PPI index'] = df_output['Pulse-only'] - df_output['Prepulse-pulse']
-df_output['Genotype'] = df_output.index.str.split('-').str[0]
-df_output = df_output[['Genotype','Pulse-only', 'Prepulse-pulse', 'PPI index']]
-
-output_dir = '/Users/jialexu/Desktop/Project2GWAS-BehvaioralGenetics/doc/submission_2025/Supplementary_tables/'
-fn='Table S8 Behavior data of PPI assay.xlsx'
-with pd.ExcelWriter(
-        output_dir+fn,
-        mode="a",
-        engine="openpyxl",
-        if_sheet_exists="replace",
-    ) as writer:
-    df_output.to_excel(writer, sheet_name="Cummulative_MI", index=False)
-    
-df_output
-
-
-# In[69]:
-
-
 ## clean up raw dataset using IQR based outlier removal
 def IQR_outlier(df, column):
     Q1 = df[column].quantile(0.25)
@@ -196,10 +142,6 @@ df_comp_hab['param']='hab'
 
 
 # ### Statistical comparison
-
-# In[72]:
-
-
 ##visualize data
 df_comp = pd.concat([df_comp_st,df_comp_ppist,df_comp_hab],axis=0)
 df_plot = df_comp.copy()
@@ -249,10 +191,6 @@ g.set_xticklabels('')
 plt.legend().remove()
 plt.show()
 
-
-# In[74]:
-
-
 ###compare strong only tap and PPI strong tap within SDA and VDA
 temp_fish = df_comp.loc[(df_comp.treatment=='SDA')&(df_comp.param=='PPIst')].index.intersection(df_comp.loc[(df_comp.treatment=='SDA')&(df_comp.param=='ST')].index)
 sda_ppi_vs_st = pg.ttest(df_comp.loc[(df_comp.treatment=='SDA')&(df_comp.param=='PPIst')].loc[temp_fish, 'mi'], 
@@ -283,9 +221,6 @@ ppi_vda_vs_sda = pg.ancova(data=df_temp, dv='PPIst', covar='ST', between='treatm
 
 
 # ### Comparison of peak MI
-
-# In[81]:
-
 
 ##visualize the trace for publication
 df_st_avg_sda = []
@@ -377,9 +312,6 @@ plt.show()
 
 # ### Comparison of peak MI bewtween SDA and VDA
 
-# In[84]:
-
-
 df_temp1 = pd.concat([df_ppi_avg_sda.max(axis=1), df_st_avg_sda.max(axis=1)],axis=1)
 df_temp1.columns=['ppist', 'st']
 df_temp1['treatment']='SDA'
@@ -390,65 +322,21 @@ df_temp = pd.concat([df_temp1,df_temp2],axis=0)
 df_temp['hab_index'] = df_temp['st']-df_temp['ppist']
 df_temp
 
-
-# In[134]:
-
-
-##output raw dataset for publication
-df_output = df_temp.copy()
-df_output.columns = ['Prepulse-pulse', 'Pulse-only', 'Genotype','PPI index']
-df_output = df_output[['Genotype','Pulse-only','Prepulse-pulse','PPI index']]
-
-output_dir = '/Users/jialexu/Desktop/Project2GWAS-BehvaioralGenetics/doc/submission_2025/Supplementary_tables/'
-fn='Table S8 Behavior data of PPI assay.xlsx'
-with pd.ExcelWriter(
-        output_dir+fn,
-        mode="a",
-        engine="openpyxl",
-        if_sheet_exists="replace",
-    ) as writer:
-    df_output.to_excel(writer, sheet_name="Peak_MI", index=False)
-    
-df_output
-
-
-# In[86]:
-
-
 ##compare MI peak between strong tap only and PPI strong tap for SDA##
 pg.ttest(x=df_temp.loc[df_temp.treatment=='SDA','st'], y=df_temp.loc[df_temp.treatment=='SDA','ppist'], paired=True)
-
-
-# In[88]:
-
 
 ##compare MI peak between strong tap only and PPI strong tap for SDA##
 pg.ttest(x=df_temp.loc[df_temp.treatment=='VDA','st'], y=df_temp.loc[df_temp.treatment=='VDA','ppist'], paired=True)
 
-
-# In[90]:
-
-
 ## comparison of prepulse-pulse tap
 pg.anova(data=df_temp, dv='ppist',between='treatment')
-
-
-# In[92]:
-
 
 ## comparison of pulse-alone tap
 pg.anova(data=df_temp, dv='st',between='treatment')
 
 
-# In[94]:
-
-
 ## comparison of PPI index
 pg.anova(data=df_temp, dv='hab_index',between='treatment')
-
-
-# In[96]:
-
 
 ## visualize the comparisons
 df_plot = df_temp.copy()
