@@ -23,17 +23,9 @@ import math
 from upsetplot import plot
 import seaborn as sns
 
-
-# In[3]:
-
-
 ##read crispr knock down behavior data##
 wdir = '/Users/jialexu/Desktop/Project2GWAS-BehvaioralGenetics/doc/submission_2025/Supplementary_tables/'
 df_output = pd.read_excel(wdir+'Table S15 Dark avoidance changes in knockdown larvae.xlsx', sheet_name="behavior data", index_col=0)
-
-
-# In[5]:
-
 
 def outliers(x):
         Q1 = x.quantile(0.25)
@@ -63,9 +55,6 @@ diff_nc_sr = df_mean_stats.loc[(df_mean_stats.week=='20241030')&(df_mean_stats.t
 
 ##adjust the sr for gene ksr2 since the control of ksr2 was nc not sr
 df_mean_stats.loc[(df_mean_stats.week=='20230317')&(df_mean_stats.treatment=='sr'), df_mean_stats.columns[:-3].to_list()] = df_mean_stats.loc[(df_mean_stats.week=='20230317')&(df_mean_stats.treatment=='sr'), df_mean_stats.columns[:-3].to_list()].astype('float32')+diff_nc_sr.loc['sr',:].astype('float32')
-
-
-# In[7]:
 
 
 ##perform statistical test##
@@ -117,8 +106,6 @@ for week in df_mean_stats['week'].unique():
             key = treatment+'-'+week
             dic_stats_test.update({key:res})
 
-
-# In[9]:
 
 
 ##re-organize statistical tests
@@ -272,10 +259,6 @@ for _, spine in g.spines.items():
 
 plt.show()
 
-
-# In[13]:
-
-
 ##re-organize statistical tests
 res_list=[]
 treatment_list = list(dic_stats_test.keys())
@@ -291,8 +274,6 @@ df_sample_size = pd.DataFrame({'sample_size':sample_size_list, 'gene':[x.split('
 df_sample_size.index = list(dic_stats_test.keys())
 df_sample_size = df_sample_size.loc[df_sample_size['sample_size']>=12]
 selected_treatment = df_sample_size.sort_values(by=['gene', 'sample_size'], ascending=False).drop_duplicates(subset=['gene']).index
-
-
 
 df_res = pd.concat(res_list, axis=1)+0.0001
 df_res.columns=treatment_list
@@ -318,9 +299,6 @@ g = sns.histplot(data=(df_plot.abs()<0.05).sum(axis=1), bins=6, color='grey')
 g.set_ylabel("")
 g.set_ylim(0,8)
 ax.grid(False)
-
-
-# In[19]:
 
 
 wdir = '/Users/jialexu/Desktop/Project2GWAS-BehvaioralGenetics/experiments/Crispr/data/Behavior_test/EthoVisionRaw/'
@@ -352,9 +330,6 @@ temp_gene_list1 = set(effect_genes+npp_genes+lethal_genes)
 no_effect_genes = set(list(dic_res.keys())).difference(temp_gene_list1)-set(['nc', 'sr'])
 
 
-# In[21]:
-
-
 ##pie chart for gwas genes of cirspr validation
 df_plot = df_res.transpose()
 orders = (abs(df_plot)<0.05).sum(axis=1).sort_values(ascending=False).index
@@ -378,19 +353,12 @@ plt.figure(figsize=(6,6)) # Set figure size
 plt.pie(data) # Create pie chart
 plt.show() # Show chart
 
-
-# In[23]:
-
-
 ##pie chart for gwas genes of cirspr validation
 data = [7, 0, 3] # Sample data
 sns.set_style("whitegrid") # Set style for chart
 plt.figure(figsize=(6,6)) # Set figure size
 plt.pie(data, labels=None) # Create pie chart
 plt.show() # Show chart
-
-
-# In[25]:
 
 
 df_genes_in_block = pd.read_pickle('/Users/jialexu/Desktop/Project2GWAS-BehvaioralGenetics/experiments/zebrafish2human/processed_data/GWAS_candidate_genes_20260113.pkl')
@@ -430,11 +398,7 @@ g.set_xticklabels(df_plot['QTL_no'].unique(), fontsize = 15)
 g.set_yticklabels(g.get_yticklabels(), fontsize = 15)
 g.set_ylabel('')
 g.set_xlabel('')
-#g.grid(False)
 plt.show()
-
-
-# In[37]:
 
 
 ice_summary = pd.read_excel("/Users/jialexu/Desktop/Project2GWAS-BehvaioralGenetics/experiments/Crispr/data/Sanger_seq/large_scale_ko/ice_summary_v4.xlsx")
